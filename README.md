@@ -8,23 +8,138 @@ To write a program to implement the Decision Tree Classifier Model for Predictin
 2. Anaconda – Python 3.7 Installation / Jupyter notebook
 
 ## Algorithm
-1. 
-2. 
-3. 
-4. 
+1. Import pandas
+2.  Import Decision tree classifier
+3. Fit the data in the model
+4. Find the accuracy score
+ 
 
 ## Program:
 ```
 /*
 Program to implement the Decision Tree Classifier Model for Predicting Employee Churn.
-Developed by: 
-RegisterNumber:  
+Developed by: guhan s
+RegisterNumber:  212225240044
 */
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.tree import DecisionTreeClassifier, plot_tree
+from sklearn.preprocessing import LabelEncoder
+from sklearn.model_selection import train_test_split
+from sklearn import metrics
+import warnings
+warnings.filterwarnings("ignore")
+
+# 1) Load dataset
+# Replace the path below with the correct path for your environment if needed.
+csv_path = "Employee (1).csv"   # <-- change if file is somewhere else
+try:
+    data = pd.read_csv(csv_path)
+except FileNotFoundError:
+    raise FileNotFoundError(f"File not found at {csv_path}. Update 'csv_path' to the correct location.")
+
+# 2) Quick inspection
+print("Data shape:", data.shape)
+display(data.head())
+print("\nInfo:")
+display(data.info())
+print("\nMissing values per column:\n", data.isnull().sum())
+print("\nTarget distribution (left):")
+display(data["left"].value_counts())
+
+# 3) Handle missing values (simple approach: drop rows with NA)
+if data.isnull().any().any():
+    print("\nDropping rows with missing values...")
+    data = data.dropna()
+    print("New shape after dropna:", data.shape)
+
+# 4) Encode categorical columns
+# We encode 'salary'. If you have other categorical columns (e.g., 'department'), consider encoding or one-hot.
+if 'salary' in data.columns:
+    le = LabelEncoder()
+    data['salary'] = le.fit_transform(data['salary'].astype(str))
+    print("\nSalary classes (label encoding mapping):")
+    mapping = dict(zip(le.classes_, le.transform(le.classes_)))
+    print(mapping)
+
+# 5) Define features (X) and target (y)
+feature_cols = [
+    "satisfaction_level", "last_evaluation", "number_project",
+    "average_montly_hours", "time_spend_company",
+    "Work_accident", "promotion_last_5years", "salary"
+]
+
+# Validate that all feature columns exist
+missing_feats = [c for c in feature_cols if c not in data.columns]
+if missing_feats:
+    raise ValueError(f"Missing expected feature columns in dataset: {missing_feats}")
+
+X = data[feature_cols]
+y = data["left"]
+
+display(X.head())
+
+# 6) Train-test split
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.20, random_state=100, stratify=y if len(y.unique())>1 else None
+)
+print(f"\nTrain shape: {X_train.shape}, Test shape: {X_test.shape}")
+
+# 7) Initialize and train Decision Tree
+dt = DecisionTreeClassifier(criterion="entropy", random_state=42)
+dt.fit(X_train, y_train)
+
+# 8) Predict on test data
+y_pred = dt.predict(X_test)
+
+# 9) Evaluation
+acc = metrics.accuracy_score(y_test, y_pred)
+print(f"\nAccuracy on test set: {acc:.4f}")
+
+print("\nConfusion Matrix:")
+cm = metrics.confusion_matrix(y_test, y_pred)
+print(cm)
+
+print("\nClassification Report:")
+print(metrics.classification_report(y_test, y_pred, digits=4))
+
+# 10) Example: predict for a new employee
+# Format: [satisfaction_level, last_evaluation, number_project, average_montly_hours, time_spend_company, Work_accident, promotion_last_5years, salary]
+# NOTE: salary must use the same encoding as used above (see mapping printed earlier)
+new_employee = [[0.5, 0.8, 9, 260, 6, 0, 1, 2]]  # example values
+pred = dt.predict(new_employee)
+print(f"\nPrediction for new employee {new_employee[0]}: {pred} ->", "left" if pred[0]==1 else "stayed")
+
+# 11) Visualize the decision tree
+plt.figure(figsize=(14,10))
+plot_tree(
+    dt,
+    feature_names=feature_cols,
+    class_names=['stayed','left'],
+    filled=True,
+    rounded=True,
+    fontsize=10
+)
+plt.title("Decision Tree for Employee Churn")
+plt.show()
+
+# Optionally save the tree figure
+# plt.savefig("employee_churn_tree.png", bbox_inches="tight", dpi=200)
+
+# 12) (Optional) show feature importances
+importances = pd.Series(dt.feature_importances_, index=feature_cols).sort_values(ascending=False)
+print("\nFeature importances:")
+display(importances)
+
 ```
 
 ## Output:
-![decision tree classifier model](sam.png)
 
+<img width="1382" height="732" alt="718503039-cfb01bea-a087-47c2-aa2b-97e1a42f59fe" src="https://github.com/user-attachments/assets/8bb245b7-df2a-426b-9188-565618c91416" />
+
+<img width="1382" height="787" alt="718503345-70c97c80-75d8-4189-bdc6-d733691e4508" src="https://github.com/user-attachments/assets/7adf7f85-a2a5-4a6a-8f8a-fec4f996ca03" />
+<img width="1375" height="392" alt="718503715-1e89961b-1331-4f1b-9ff6-11880aeaf3fa" src="https://github.com/user-attachments/assets/e35f1554-a579-4b56-a8c0-a70353c526bc" />
 
 ## Result:
 Thus the program to implement the  Decision Tree Classifier Model for Predicting Employee Churn is written and verified using python programming.
